@@ -5,7 +5,7 @@ A decentralized, battery-powered IoT sensor network built on the **CHIRP** (Comm
 
 UCF Senior Design, Group 14. 
 
-Sponsor: DRACO Lab (Dr. Mike Borowczak).
+**Sponsor: DRACO Lab (Dr. Mike Borowczak).**
 
 ---
 
