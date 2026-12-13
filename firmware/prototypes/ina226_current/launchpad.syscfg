@@ -1,0 +1,18 @@
+// @cliArgs --board /ti/boards/LP_EM_CC1354P10_1 --rtos freertos
+// AJs_PCB_Design_12-12-2026 uses CC1354P10RGZ. Retarget the build and check the clocks.
+// Disable LaunchPad flash initialization on the PCB so DIO20 is free for SDA.
+system.getScript("kernel_config_release.syscfg.js");
+const uart = scripting.addModule("/ti/drivers/UART2").addInstance();
+// LaunchPad XDS110 uses MCU TX on DIO13 and RX on DIO12.
+// For AJ's PCB, replace the XDS110 line with these two assignments.
+// uart.uart.txPin.$assign = "DIO_24";
+// uart.uart.rxPin.$assign = "DIO_25";
+uart.$hardware = system.deviceData.board.components.XDS110UART;
+uart.$name = "CONFIG_UART2_0";
+
+const i2c = scripting.addModule("/ti/drivers/I2C").addInstance();
+i2c.$name = "CONFIG_I2C_0";
+// Change SCL and SDA here. Keep the pin checks in build.sh in sync.
+// LaunchPad uses SCL = DIO_4 and SDA = DIO_5. AJ's PCB uses SCL = DIO_18 and SDA = DIO_20.
+i2c.i2c.sclPin.$assign = "DIO_4";
+i2c.i2c.sdaPin.$assign = "DIO_5";
