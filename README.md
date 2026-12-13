@@ -3,7 +3,8 @@
 
 A decentralized, battery-powered IoT sensor network built on the **CHIRP** (Communication for Heterogeneous IoTs with Round-Robin Protection) algorithm. Each node, a **LEGIONNAIRE**, senses its environment, monitors its own power, logs telemetry locally, and exchanges data directly with its peers over a custom Sub-1 GHz link. There is no coordinator, gateway, or base station.
 
-UCF Senior Design, Group 14. Sponsor: DRACO Lab (Dr. Mike Borowczak).
+UCF Senior Design, Group 14. 
+Sponsor: DRACO Lab (Dr. Mike Borowczak).
 
 ---
 
