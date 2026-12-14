@@ -1,0 +1,53 @@
+// @cliArgs --board /ti/boards/LP_EM_CC1354P10_1 --rtos freertos
+// SWITCH BOARDS HERE. Replace everything after @cliArgs on line 1, then rebuild.
+// LaunchPad   --board /ti/boards/LP_EM_CC1354P10_1 --rtos freertos
+// AJ's PCB    --device CC1354P10RGZ --package RGZ --rtos freertos
+
+const board = system.deviceData.board;
+const launchPad = !!board;
+const useHeaderFlash = false;  // true = external BY25Q64ES on the LaunchPad header
+
+// MCU DIO numbers. Edit only the row for the board you are using.
+const pins = launchPad
+    ? { tx: 13, rx: 12, scl:  4, sda:  5 }   // XDS110
+    : { tx: 24, rx: 25, scl: 18, sda: 20 };  // FT230XS on AJ's PCB
+
+// The PCB has no flash traces yet. DIO8-11 are spare pins proposed for SPI.
+const onboard = launchPad && !useHeaderFlash;
+const flash = onboard
+    ? { clk: 39, mosi: 36, miso: 37, cs: 38 }   // LaunchPad MX25R8035F
+    : { clk: 10, mosi:  9, miso:  8, cs: 11 };  // External BY25Q64ES
+
+system.getScript("kernel_config_release.syscfg.js");
+scripting.addModule("/ti/drivers/Power");
+scripting.addModule("/ti/drivers/Board").generateInitializationFunctions = false;
+
+const uart = scripting.addModule("/ti/drivers/UART2").addInstance();
+uart.$name = "CONFIG_UART2_0";
+if (launchPad && pins.tx === 13 && pins.rx === 12) {
+    uart.$hardware = board.components.XDS110UART;
+}
+uart.uart.txPin.$assign = "DIO_" + pins.tx;
+uart.uart.rxPin.$assign = "DIO_" + pins.rx;
+
+const i2c = scripting.addModule("/ti/drivers/I2C").addInstance();
+i2c.$name = "CONFIG_I2C_0";
+i2c.i2c.sclPin.$assign = "DIO_" + pins.scl;
+i2c.i2c.sdaPin.$assign = "DIO_" + pins.sda;
+
+const spi = scripting.addModule("/ti/drivers/SPI").addInstance();
+spi.$name = "CONFIG_SPI_0";
+spi.mode = "Three Pin";
+spi.minDmaTransferSize = 1;  // Use the driver's timed DMA path even for a short ID read.
+const device = launchPad ? (onboard ? board.components.SPI_FLASH : board.components.LP_SPI) : null;
+if (device) spi.$hardware = device.subComponents.SPI;
+spi.spi.sclkPin.$assign = "DIO_" + flash.clk;
+spi.spi.picoPin.$assign = "DIO_" + flash.mosi;
+spi.spi.pociPin.$assign = "DIO_" + flash.miso;
+
+const cs = scripting.addModule("/ti/drivers/GPIO").addInstance();
+cs.$name = onboard ? "CONFIG_MX25_CS" : "CONFIG_BY25_CS";
+if (device) cs.$hardware = device.subComponents.SELECT;
+cs.mode = "Output";
+cs.initialOutputState = "High";
+cs.gpioPin.$assign = "DIO_" + flash.cs;
