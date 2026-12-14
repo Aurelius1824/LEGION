@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projectSpec>
+    <applicability>
+        <when><context deviceFamily="ARM" deviceId="Cortex M.CC1354P10"/></when>
+    </applicability>
+    <project
+        title="Initial Communication Interface Firmware"
+        name="Initial_Communication_Interface_Firmware"
+        configurations="Debug"
+        toolChain="TICLANG"
+        connection="TIXDS110_Connection.xml"
+        device="Cortex M.CC1354P10"
+        ignoreDefaultDeviceSettings="true"
+        ignoreDefaultCCSSettings="true"
+        products="com.ti.SIMPLELINK_CC13XX_CC26XX_SDK;sysconfig"
+        compilerBuildOptions="
+            -I${PROJECT_ROOT}
+            -I${PROJECT_ROOT}/${ConfigName}
+            -I${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source
+            -I${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/kernel/freertos
+            -I${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/posix/ticlang
+            -I${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/third_party/freertos/include
+            -I${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/third_party/freertos/portable/GCC/ARM_CM33_NTZ/non_secure
+            -Oz -gdwarf-3 -mcpu=cortex-m33 -mfloat-abi=hard -mfpu=fpv5-sp-d16
+        "
+        linkerBuildOptions="
+            -L${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source
+            -L${PROJECT_BUILD_DIR}/syscfg
+            -lti_utils_build_linker.cmd.genlibs
+            -Wl,--rom_model -Wl,--warn_sections
+            -L${CG_TOOL_ROOT}/lib
+            -llibc.a
+        "
+        sysConfigBuildOptions="
+            --product ${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/.metadata/product.json
+            --compiler ticlang
+        "
+        description="CC1354P10 FreeRTOS serial, sensor ID and SPI flash tests">
+        <property name="buildProfile" value="release"/>
+        <property name="isHybrid" value="true"/>
+        <file path="main.c" action="copy" openOnCreation="true" excludeFromBuild="false"/>
+        <file path="interfaces.h" action="copy" excludeFromBuild="false"/>
+        <file path="uart.c" action="copy" excludeFromBuild="false"/>
+        <file path="i2c.c" action="copy" excludeFromBuild="false"/>
+        <file path="spi.c" action="copy" excludeFromBuild="false"/>
+        <file path="interfaces.syscfg" action="copy" excludeFromBuild="false"/>
+        <file path="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/boards/cc13x4_cc26x4/cc13x4_cc26x4_freertos.cmd" action="link" excludeFromBuild="false"/>
+        <file path="usb.ps1" action="copy" excludeFromBuild="true"/>
+        <file path="README.md" action="copy" excludeFromBuild="true"/>
+    </project>
+</projectSpec>
