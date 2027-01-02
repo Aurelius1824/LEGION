@@ -122,6 +122,9 @@ legion/
 │   └── operator-gui/            # desktop GUI (UART client) + terminal monitor scripts
 │
 └── scripts/                     # helper scripts (e.g. flash multiple nodes, log parsing)
+│
+│
+└── website/                     # Files used for the LEGION.html website
 ```
 
 **Rules of thumb**
